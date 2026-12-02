@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {markets} from '../data/markets.mjs';import {evaluate,statusOf} from '../data/studio.mjs';
+const s={market:'MX',format:'r01',product:'cards',locale:'es-MX',capacity:40,leads:10};
+test('valid regional configuration',()=>assert.ok(evaluate(s,markets).every(x=>x.ok)));
+test('reject cross-market render',()=>assert.equal(evaluate({...s,market:'BR'},markets)[0].ok,false));
+test('reject local card issuance in Argentina',()=>assert.equal(evaluate({...s,market:'AR',format:'r04',locale:'es-AR'},markets)[1].ok,false));
+test('reject wrong locale',()=>assert.equal(evaluate({...s,locale:'en-US'},markets)[2].ok,false));
+test('reject incoherent targets',()=>assert.equal(evaluate({...s,leads:41},markets)[3].ok,false));
+test('human approval pending',()=>assert.equal(statusOf(evaluate(s,markets),{}).stage,'review'));
+test('complete simulated checklist',()=>assert.equal(statusOf(evaluate(s,markets),{asset:true,claim:true,venue:true,review:true}).stage,'ready'));
+test('blocking rule takes precedence',()=>assert.equal(statusOf(evaluate({...s,locale:'en-US'},markets),{asset:true,claim:true,venue:true,review:true}).stage,'blocked'));
