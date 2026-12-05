@@ -25,6 +25,7 @@ function getDeliverables(s,e){return [
 ...(s.interactive?[['Demo interactiva','Por producir · definir guion, prototipo y validar integración técnica.']]:[]),
 ...(s.gift?[['Clarity Object','Render de referencia disponible; confirmar fabricación, empaque y NFC propuesto.']]:[])]}
 function render(){const s=state(),m=markets[s.market],e=m.events.find(a=>a[0]===s.format),t=templates[s.format],copy=localized[s.locale],auto=evaluate(s,markets),result=statusOf(auto,human),del=getDeliverables(s,e),hasBlock=result.stage==='blocked';current={s,m,e,t,copy,auto,result,del};
+$('flow-variants').hidden=!(s.market==='BR'&&s.format==='r03');
 text('format-help',t.goal);text('preview-market',m.city+' / '+s.market);text('preview-format',e[1]);text('preview-headline',copy.title);text('preview-venue',e[2]+' · '+t.duration);text('preview-description',copy.desc);$('preview-image').src='../assets/'+e[0]+'.webp';$('preview-image').alt='Render conceptual de '+e[1]+' en '+m.city;$('master-render').href=$('preview-image').src;$('master-render').download=e[0]+'.webp';
 $('preview-tags').replaceChildren(...[s.locale,productNames[s.product],s.audience,(Number.isFinite(s.capacity)?s.capacity:'—')+' asistentes'].map(x=>el('span',x)));
 text('preview-warning',hasBlock?'Bloqueado: corrige las incompatibilidades detectadas.':'Vista conceptual; el texto integrado en el render es fijo.');$('preview-warning').classList.toggle('warning',hasBlock);
